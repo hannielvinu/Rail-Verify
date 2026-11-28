@@ -1,4 +1,7 @@
-// RailVerify live demo — six synced screens driven by /api/demo/events.
+// RailVerify live demo — six synced screens.
+// Server mode: state is shared through /api/demo/events (multi-device).
+// Static mode: the same engine runs inside the page (no server needed).
+import { createDemo } from "./demo-engine.mjs";
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -14,14 +17,23 @@ let first = true;
 
 if (single) document.body.classList.add("single");
 
+let local = null;
+function flash(msg) {
+  const g = $("#guide");
+  if (g) g.insertAdjacentHTML("afterbegin", `<div class="err">${esc(msg)}</div>`);
+}
 async function act(action, payload = {}) {
+  if (local) {
+    try { local.handle(action, payload); } catch (e) { flash(e.message); }
+    return;
+  }
   const res = await fetch("/api/demo/action", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ action, ...payload }),
   });
   const data = await res.json();
-  if (!res.ok) return alert(data.error || "Action failed");
+  if (!res.ok) return flash(data.error || "Action failed");
   apply(data);
 }
 
@@ -306,7 +318,20 @@ function guide() {
       ? `${nextU.label} (${nextU.channel === "whatsapp" ? "WhatsApp bot" : "app"}): ${nextU.stage === "idle" ? "upload the bill" : "answer Report? Yes/No"} · ${S.reports.length}/${S.threshold} reports so far`
       : "Waiting for reports…";
   }
-  return `<b>Next:</b> ${esc(step)}`;
+  const labels = ["Upload bill", "Tariff check", "Anonymous report", `Pattern (${S.threshold}+)`, "Inspector alerted", "On-board check", "Instant refund"];
+  const anyVerified = us.some((x) => x.verification);
+  let cur = 0;
+  if (anyVerified) cur = 2;
+  if (S.reports.length) cur = 2;
+  if (c) cur = 4;
+  if (c?.status === "acknowledged") cur = 4;
+  if (c?.status === "onboard") cur = 5;
+  if (c?.status === "resolved") cur = 7;
+  if (c?.status === "rejected") cur = 5;
+  const stepper = `<ol class="stepper">${labels
+    .map((l, i) => `<li class="${i < cur ? "done" : i === cur ? "cur" : ""}"><i>${i < cur ? "✓" : i + 1}</i>${esc(l)}</li>`)
+    .join("")}</ol>`;
+  return `${stepper}<div class="next"><b>Next:</b> ${esc(step)}</div>`;
 }
 
 /* ---------- render ---------- */
@@ -419,4 +444,53 @@ document.addEventListener("click", (e) => {
 $("#reset").onclick = () => act("reset");
 $("#threshold").onchange = (e) => act("threshold", { value: e.target.value });
 setInterval(render, 30000);
-connect();
+
+async function boot() {
+  if (!globalThis.RV_STATIC && !params.has("local")) {
+    try {
+      const r = await fetch("/api/demo/state");
+      if (r.ok && (r.headers.get("content-type") || "").includes("json")) return connect();
+    } catch {}
+  }
+  document.body.classList.add("static");
+  local = createDemo();
+  local.listen((snap) => apply(JSON.parse(JSON.stringify(snap))));
+}
+
+/* ---------- auto-play: runs the whole story hands-free ---------- */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let playing = false;
+async function autoplay() {
+  if (playing) return;
+  playing = true;
+  $("#play").textContent = "■ Playing…";
+  try {
+    await act("reset");
+    await sleep(900);
+    for (const u of ["user1", "user2", "user3", "user4"]) {
+      document.getElementById("w-" + u)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      ui.sheet[u] = true;
+      render();
+      await sleep(1100);
+      ui.sheet[u] = false;
+      await act("scan", { user: u });
+      await sleep(2600);
+      await act("verify", { user: u });
+      await sleep(2200);
+      await act("report", { user: u, yes: true });
+      await sleep(u === "user3" ? 3500 : 1600);
+    }
+    document.getElementById("w-inspector")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    for (const step of ["ack", "board", "confirm"]) {
+      await sleep(2400);
+      await act("inspector", { step });
+    }
+    await sleep(800);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } finally {
+    playing = false;
+    $("#play").textContent = "▶ Auto-play";
+  }
+}
+$("#play").onclick = autoplay;
+boot();

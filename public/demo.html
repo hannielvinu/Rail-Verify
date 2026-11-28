@@ -23,14 +23,15 @@
         <label class="thr">Alert at
           <select id="threshold"><option>2</option><option selected>3</option><option>4</option></select>
           reports</label>
-        <button class="btn ghost" id="reset">↺ Reset demo</button>
+        <button class="btn play" id="play">▶ Auto-play</button>
+        <button class="btn ghost" id="reset">↺ Reset</button>
       </div>
     </header>
     <div class="guide" id="guide"></div>
     <main id="stage" class="stage"></main>
     <footer class="foot">
       Prototype demo · bill data, accounts and SMS are simulated · passenger identities are anonymised hashes ·
-      open any screen on its own device: <span id="links"></span> · <a href="/">Price checker</a>
+      <span id="links-wrap">open any screen on its own device: <span id="links"></span></span>
     </footer>
     <script type="module" src="/demo.mjs"></script>
   </body>

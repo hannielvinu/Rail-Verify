@@ -24,7 +24,11 @@ Open `http://127.0.0.1:4317/demo` on a laptop/projector. It shows Passenger 1–
 5. **Inspector:** Accept & board → Start inspection → evidence checklist → **Confirm overcharge → instant refund**.
 6. **Result:** the vendor's account is auto-debited (₹318) and every reporter is credited their exact overcharge. SBI-style debit and credit SMS appear on each phone. "Not substantiated" closes the case with no money moved.
 
-Use **Reset demo** to run it again. The alert threshold (2/3/4) can be changed live. Bills, accounts, the train position and the SMS are simulated for the prototype, and passengers appear only as anonymous hashes.
+Press **▶ Auto-play** to run the whole story hands-free, or **Reset** to start again.
+
+**Static build (no server):** `npm run build:demo` writes `dist/railverify-live-demo.html`, a single self-contained file. The same engine runs inside the page, so it can be hosted on any static host (GitHub Pages, Netlify) or opened directly. Server mode is still needed to sync screens across several devices.
+
+Use **Reset** to run it again. The alert threshold (2/3/4) can be changed live. Bills, accounts, the train position and the SMS are simulated for the prototype, and passengers appear only as anonymous hashes.
 
 ## A two-minute demo
 
