@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createStore } from "./lib/store.mjs";
 import { createWhatsApp, validSignature } from "./lib/whatsapp.mjs";
+import { createDemo } from "./lib/demo.mjs";
 import { verifyPurchase, extractReceipt } from "./public/engine.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = resolve(here, "public");
@@ -120,6 +121,7 @@ export function createApplication({
     createReport,
     ocr,
   });
+  const demo = createDemo();
   const requests = new Map();
   async function body(req, max = 6 * 1024 * 1024) {
     let size = 0;
@@ -200,6 +202,15 @@ export function createApplication({
               await processMessage(message);
         return json(res, 200, { received: true });
       }
+      if (url.pathname === "/api/demo/events" && req.method === "GET")
+        return demo.subscribe(res);
+      if (url.pathname === "/api/demo/state" && req.method === "GET")
+        return json(res, 200, demo.snapshot());
+      if (url.pathname === "/api/demo/action" && req.method === "POST") {
+        const input = JSON.parse((await body(req, 4000)).toString());
+        demo.handle(input.action, input);
+        return json(res, 200, demo.snapshot());
+      }
       if (url.pathname.startsWith("/api/")) {
         const address = req.socket.remoteAddress || "local";
         const now = Date.now();
@@ -272,6 +283,7 @@ export function createApplication({
       let pathname = decodeURIComponent(url.pathname);
       if (pathname === "/" || pathname === "/dashboard")
         pathname = "/index.html";
+      if (pathname === "/demo") pathname = "/demo.html";
       const path = resolve(publicDir, "." + pathname);
       if (
         !path.startsWith(publicDir + "\\") &&
@@ -314,6 +326,8 @@ export function createApplication({
     store,
     createReport,
     async close() {
+      demo.close();
+      server.closeAllConnections?.();
       await new Promise((resolve) => server.close(resolve));
       if (workerPromise) {
         const worker = await workerPromise.catch(() => null);

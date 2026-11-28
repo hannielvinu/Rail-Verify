@@ -13,6 +13,19 @@ npm start
 
 Open `http://127.0.0.1:4317`. The app serves its fonts locally. The English OCR model is installed with the dependencies, so server-side OCR needs no external inference API.
 
+## Live end-to-end demo (6 screens) — `/demo`
+
+Open `http://127.0.0.1:4317/demo` on a laptop/projector. It shows Passenger 1–4, the Inspector and the Vendor side by side, all synced live through the server. Any screen can also be opened on its own phone with `/demo?screen=user1` … `user4`, `inspector`, `vendor`, and all devices stay in sync.
+
+1. **Passenger 1 (App):** Upload bill → pick the bill photo → RailVerify reads bill ID, train 12622, coach, vendor ID and licence, checks the vendor POS registry and the official tariff → **₹70 overcharged**. "Report anonymously?" → **Yes** → counter 1/3.
+2. **Passenger 2 (App):** same → 2/3.
+3. **Passenger 3 (WhatsApp bot):** 📎 send bill photo → bot replies with the verdict and Yes/No buttons → **Yes** → 3/3 → **auto-alert**: the train's live position picks the next station (Nagpur Jn) and that station's inspector gets a red alert. All reporters, and the vendor, are notified.
+4. **Passenger 4 (WhatsApp):** reports after the alert. The report joins the open case.
+5. **Inspector:** Accept & board → Start inspection → evidence checklist → **Confirm overcharge → instant refund**.
+6. **Result:** the vendor's account is auto-debited (₹318) and every reporter is credited their exact overcharge. SBI-style debit and credit SMS appear on each phone. "Not substantiated" closes the case with no money moved.
+
+Use **Reset demo** to run it again. The alert threshold (2/3/4) can be changed live. Bills, accounts, the train position and the SMS are simulated for the prototype, and passengers appear only as anonymous hashes.
+
 ## A two-minute demo
 
 1. Click **Try the ₹150 meal example**. Confirm the standard Mail/Express vegetarian meal and see the ₹80 tariff and ₹70 difference with the official source.

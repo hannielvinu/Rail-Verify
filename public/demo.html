@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RailVerify Live Demo</title>
+    <meta name="description" content="End-to-end RailVerify prototype: passengers, WhatsApp bot, inspector and vendor screens in one live, synced flow." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/demo.css" />
+  </head>
+  <body>
+    <header class="ctrl">
+      <div class="ctrl-brand">
+        <span class="mark">R<span>✓</span></span>
+        <div>
+          <strong>RailVerify</strong>
+          <small>Live end-to-end prototype · SBI Youth Ideathon</small>
+        </div>
+      </div>
+      <div class="ctrl-train" id="tracker"></div>
+      <div class="ctrl-right">
+        <div class="counter" id="counter"></div>
+        <label class="thr">Alert at
+          <select id="threshold"><option>2</option><option selected>3</option><option>4</option></select>
+          reports</label>
+        <button class="btn ghost" id="reset">↺ Reset demo</button>
+      </div>
+    </header>
+    <div class="guide" id="guide"></div>
+    <main id="stage" class="stage"></main>
+    <footer class="foot">
+      Prototype demo · bill data, accounts and SMS are simulated · passenger identities are anonymised hashes ·
+      open any screen on its own device: <span id="links"></span> · <a href="/">Price checker</a>
+    </footer>
+    <script type="module" src="/demo.mjs"></script>
+  </body>
+</html>
